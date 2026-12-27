@@ -22,7 +22,7 @@ repo [OPTIONS] [ISSUE]
 ```
 
 Positional parameter:
-- `issue` (optional): issue number source. Accepted examples:
+- `issue` (optional): opens the specified issue directly. Accepted examples:
   - `35`
   - `#35`
   - `issue#35`
@@ -31,7 +31,8 @@ Positional parameter:
 Options:
 - `-h`, `--help`: display help text and exit
 - `-a`, `--actions`: route to the repository actions page
-- `-i`, `--issue`: route to issues page; if no explicit issue is provided, branch name can supply issue number
+- `-i [ISSUE]`, `--issue [ISSUE]`: open the specified issue, just like `repo ISSUE`.
+  Without a number, use the current branch’s issue number or open the issues page.
 - `-p`, `--path`: path to local repository (default `.`)
 
 Examples:
@@ -40,6 +41,7 @@ repo
 repo --actions
 repo --issue
 repo 35
+repo --issue=35
 repo --issue defect#35-rename
 repo --path ~/src/my-repo --issue
 ```

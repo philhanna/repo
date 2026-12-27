@@ -15,10 +15,9 @@ class CommandLine:
     Attributes:
         actions_flag: True when the ``-a``/``--actions`` flag was supplied,
             indicating the user wants to navigate to the actions page.
-        issue_flag: True when the ``-i``/``--issue`` flag was supplied,
-            indicating the user wants to navigate to the issues page.
-        issue_number: Numeric issue identifier extracted from the positional
-            ``issue`` argument, or 0 if none was given.
+        issue_flag: True when an issue number or ``-i``/``--issue`` was supplied.
+        issue_number: Numeric identifier from either form, or 0 for branch lookup
+            when the issues page was requested without a number.
         path: Filesystem path to the local git repository (defaults to the
             current working directory).
     """
@@ -51,7 +50,7 @@ def parse_command_line(argv: list[str] | None = None) -> CommandLine:
         nargs="?",
         default="",
         help=(
-            "Optional issue number. Accepts values like '35', '#35', "
+            "Open an issue by number. Accepts values like '35', '#35', "
             "'issue#35', or 'defect#35-rename'."
         ),
     )
@@ -66,9 +65,11 @@ def parse_command_line(argv: list[str] | None = None) -> CommandLine:
     page_group.add_argument(
         "-i",
         "--issue",
-        action="store_true",
-        dest="issue_flag",
-        help="Display the main issues page. If the branch contains an issue number, use that.",
+        nargs="?",
+        const="",
+        dest="issue_option",
+        metavar="ISSUE",
+        help="Open an issue, or use the branch number or issues page if omitted.",
     )
     parser.add_argument(
         "-p",
@@ -78,9 +79,15 @@ def parse_command_line(argv: list[str] | None = None) -> CommandLine:
     )
 
     args = parser.parse_args(argv)
+    if args.issue_option and args.issue:
+        parser.error("provide only one issue number")
+    issue_number = parse_issue_number(args.issue_option or args.issue)
+    if args.actions_flag and issue_number:
+        parser.error("cannot combine --actions with an issue number")
+
     return CommandLine(
         actions_flag=args.actions_flag,
-        issue_flag=args.issue_flag,
-        issue_number=parse_issue_number(args.issue),
+        issue_flag=args.issue_option is not None or issue_number != 0,
+        issue_number=issue_number,
         path=args.path,
     )
